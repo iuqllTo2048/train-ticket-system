@@ -4,6 +4,21 @@ package datastructure
 type Heap[T any] struct {
 	data []T
 	less func(a, b T) bool
+
+	trace *HeapTrace[T]
+}
+
+// HeapStep 堆的一次执行记录。
+type HeapStep[T any] struct {
+	Operation string `json:"operation"`
+	Data      []T    `json:"data"`
+	Indices   []int  `json:"indices"`
+}
+
+// HeapTrace 堆的完整执行记录。
+type HeapTrace[T any] struct {
+	Steps     []HeapStep[T] `json:"steps"`
+	Truncated bool          `json:"truncated"`
 }
 
 // NewHeap 创建一个空堆。
@@ -34,6 +49,9 @@ func (h *Heap[T]) Peek() (T, bool) {
 func (h *Heap[T]) Push(value T) {
 	h.data = append(h.data, value)
 
+	// 新增
+	h.Record("push", len(h.data)-1)
+
 	h.siftUp(len(h.data) - 1)
 }
 
@@ -57,6 +75,7 @@ func (h *Heap[T]) Pop() (T, bool) {
 
 	// 缩短 Slice。
 	h.data = h.data[:last]
+	h.Record("pop")
 
 	// 如果堆不为空，执行下沉。
 	if len(h.data) > 0 {
@@ -79,6 +98,8 @@ func (h *Heap[T]) siftUp(i int) {
 		// 交换当前节点和父节点。
 		h.data[i], h.data[parent] =
 			h.data[parent], h.data[i]
+
+		h.Record("sift_up", i, parent)
 
 		// 更新当前节点位置。
 		i = parent
@@ -116,7 +137,60 @@ func (h *Heap[T]) siftDown(i int) {
 		h.data[i], h.data[best] =
 			h.data[best], h.data[i]
 
+		h.Record("sift_down", i, best)
+
 		// 继续向下调整。
 		i = best
 	}
+}
+
+// EnableTrace 开启算法执行记录。
+func (h *Heap[T]) EnableTrace() {
+	h.trace = &HeapTrace[T]{
+		Steps: make([]HeapStep[T], 0),
+	}
+
+	h.Record("init")
+}
+
+// Snapshot 返回当前堆的底层数组副本。
+func (h *Heap[T]) Snapshot() []T {
+	result := make([]T, len(h.data))
+
+	copy(result, h.data)
+
+	return result
+}
+
+// Record 记录当前堆的状态。
+func (h *Heap[T]) Record(
+	operation string,
+	indices ...int,
+) {
+	if h.trace == nil {
+		return
+	}
+
+	if len(h.trace.Steps) >= 512 {
+		h.trace.Truncated = true
+		return
+	}
+
+	positions := make([]int, len(indices))
+	copy(positions, indices)
+
+	h.trace.Steps = append(
+		h.trace.Steps,
+		HeapStep[T]{
+			Operation: operation,
+			Data:      h.Snapshot(),
+			Indices:   positions,
+		},
+	)
+}
+
+// Trace 获取本次执行记录。
+// 应在本次算法执行结束后调用。
+func (h *Heap[T]) Trace() *HeapTrace[T] {
+	return h.trace
 }

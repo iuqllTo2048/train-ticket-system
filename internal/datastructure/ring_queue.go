@@ -102,3 +102,33 @@ func (q *RingQueue[T]) Snapshot() []T {
 
 	return result
 }
+
+// RingQueueState 环形队列完整状态快照。
+type RingQueueState[T any] struct {
+	Physical []T `json:"physical"`
+	Logical  []T `json:"logical"`
+
+	Head     int `json:"head"`
+	Tail     int `json:"tail"`
+	Size     int `json:"size"`
+	Capacity int `json:"capacity"`
+}
+
+// StateSnapshot 获取环形队列的完整状态快照。
+// 并发场景下必须由调用方提供同步保护。
+func (q *RingQueue[T]) StateSnapshot() RingQueueState[T] {
+
+	physical := make([]T, q.capacity)
+
+	copy(physical, q.data)
+
+	return RingQueueState[T]{
+		Physical: physical,
+		Logical:  q.Snapshot(),
+
+		Head:     q.head,
+		Tail:     q.tail,
+		Size:     q.size,
+		Capacity: q.capacity,
+	}
+}

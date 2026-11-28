@@ -193,7 +193,7 @@ func (m *TaskManager) SubmitWithResult(
 	}
 
 	// 3. 将包装后的函数提交给 WorkerPool。
-	if !m.pool.Submit(wrappedTask) {
+	if !m.pool.SubmitWithMetadata(id, name, wrappedTask) {
 		err := fmt.Errorf("worker pool rejected task")
 		m.markFailed(id, err)
 		return id, err

@@ -108,6 +108,10 @@ func main() {
 	orderRepo := repository.NewGORMOrderRepository(db)
 	orderSvc := service.NewOrderService(orderRepo)
 	orderHandler := handler.NewOrderHandler(orderSvc)
+	visualizationHandler := handler.NewVisualizationHandler(
+		trainSvc,
+		pool,
+	)
 
 	// Gin 路由。
 	router := gin.Default()
@@ -122,6 +126,7 @@ func main() {
 	orderHandler.RegisterRoutes(router)
 	taskHandler.RegisterRoutes(router)
 	stationHandler.RegisterRoutes(router)
+	visualizationHandler.RegisterRoutes(router)
 
 	log.Println(
 		"backend-app 已连接 MySQL，HTTP 地址 http://127.0.0.1:8080",

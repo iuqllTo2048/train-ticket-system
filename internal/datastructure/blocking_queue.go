@@ -118,3 +118,21 @@ func (q *BlockingQueue[T]) Snapshot() []T {
 
 	return q.queue.Snapshot()
 }
+
+// BlockingQueueState 阻塞队列状态快照。
+type BlockingQueueState[T any] struct {
+	Queue  RingQueueState[T] `json:"queue"`
+	Closed bool              `json:"closed"`
+}
+
+// StateSnapshot 获取并发安全的完整队列状态。
+func (q *BlockingQueue[T]) StateSnapshot() BlockingQueueState[T] {
+
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
+	return BlockingQueueState[T]{
+		Queue:  q.queue.StateSnapshot(),
+		Closed: q.closed,
+	}
+}

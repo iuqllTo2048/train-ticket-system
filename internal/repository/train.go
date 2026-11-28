@@ -24,6 +24,10 @@ var (
 )
 
 type TrainRepository interface {
+	ReadSeatState(
+		ctx context.Context,
+		trainID string,
+	) (model.Train, []int, error)
 
 	// 查询单个车次
 	FindByID(

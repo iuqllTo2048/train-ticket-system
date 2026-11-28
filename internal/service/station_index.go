@@ -86,3 +86,98 @@ func (s *TrainService) refreshStationIndexLocked(
 		log.Printf("站点索引刷新失败: %v", err)
 	}
 }
+
+func (s *TrainService) StationSnapshot(
+	ctx context.Context,
+) (datastructure.TrieNodeState, error) {
+
+	// 优先读取已有索引。
+	s.stationMu.RLock()
+
+	if s.stationIndex != nil {
+		state := s.stationIndex.StateSnapshot()
+
+		s.stationMu.RUnlock()
+
+		return state, nil
+	}
+
+	s.stationMu.RUnlock()
+
+	// 索引不存在时，尝试重建。
+	s.stationMu.Lock()
+	defer s.stationMu.Unlock()
+
+	if s.stationIndex == nil {
+		if err := s.rebuildStationIndexLocked(ctx); err != nil {
+			return datastructure.TrieNodeState{}, err
+		}
+	}
+
+	return s.stationIndex.StateSnapshot(), nil
+}
+
+type StationTraceState struct {
+	Prefix  string                      `json:"prefix"`
+	Limit   int                         `json:"limit"`
+	Tree    datastructure.TrieNodeState `json:"tree"`
+	Results []string                    `json:"results"`
+	Trace   datastructure.TrieTrace     `json:"trace"`
+}
+
+func (s *TrainService) StationTrace(
+	ctx context.Context,
+	prefix string,
+	limit int,
+) (StationTraceState, error) {
+
+	prefix = strings.TrimSpace(prefix)
+
+	if limit <= 0 || limit > 50 {
+		return StationTraceState{}, ErrInvalidInput
+	}
+
+	s.stationMu.RLock()
+
+	if s.stationIndex != nil {
+		state := s.stationTraceLocked(prefix, limit)
+
+		s.stationMu.RUnlock()
+
+		return state, nil
+	}
+
+	s.stationMu.RUnlock()
+
+	s.stationMu.Lock()
+	defer s.stationMu.Unlock()
+
+	if s.stationIndex == nil {
+		if err := s.rebuildStationIndexLocked(ctx); err != nil {
+			return StationTraceState{}, err
+		}
+	}
+
+	return s.stationTraceLocked(prefix, limit), nil
+}
+
+func (s *TrainService) stationTraceLocked(
+	prefix string,
+	limit int,
+) StationTraceState {
+
+	tree := s.stationIndex.StateSnapshot()
+
+	results, trace := s.stationIndex.SearchPrefixWithTrace(
+		prefix,
+		limit,
+	)
+
+	return StationTraceState{
+		Prefix:  prefix,
+		Limit:   limit,
+		Tree:    tree,
+		Results: results,
+		Trace:   trace,
+	}
+}

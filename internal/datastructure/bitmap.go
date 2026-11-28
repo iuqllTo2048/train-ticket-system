@@ -1,8 +1,18 @@
 package datastructure
 
+import "fmt"
+
 type Bitmap struct {
 	data []uint64
 	size int
+}
+
+type BitmapState struct {
+	Size     int      `json:"size"`
+	Free     int      `json:"free"`
+	Occupied int      `json:"occupied"`
+	Bits     []bool   `json:"bits"`
+	Words    []string `json:"words"`
 }
 
 func NewBitmap(size int) *Bitmap {
@@ -60,6 +70,14 @@ func (b *Bitmap) Size() int {
 // FindFree 查找指定数量的空闲 bit。
 // 只查询，不修改 Bitmap。
 func (b *Bitmap) FindFree(count int) ([]int, bool) {
+	return b.findFree(count, nil)
+}
+
+func (b *Bitmap) findFree(
+	count int,
+	trace *BitmapTrace,
+) ([]int, bool) {
+
 	if count <= 0 || count > b.size {
 		return nil, false
 	}
@@ -67,12 +85,18 @@ func (b *Bitmap) FindFree(count int) ([]int, bool) {
 	result := make([]int, 0, count)
 
 	for i := 0; i < b.size; i++ {
-		if !b.Test(i) {
-			result = append(result, i)
 
-			if len(result) == count {
-				return result, true
-			}
+		if b.Test(i) {
+			trace.record("occupied", i)
+			continue
+		}
+
+		trace.record("found_free", i)
+
+		result = append(result, i)
+
+		if len(result) == count {
+			return result, true
 		}
 	}
 
@@ -82,7 +106,28 @@ func (b *Bitmap) FindFree(count int) ([]int, bool) {
 // Allocate 批量分配空闲 bit。
 // 只有找到足够数量的空闲 bit 才进行修改。
 func (b *Bitmap) Allocate(count int) ([]int, bool) {
-	indexes, ok := b.FindFree(count)
+	return b.allocate(count, nil)
+}
+
+func (b *Bitmap) AllocateWithTrace(
+	count int,
+) ([]int, bool, BitmapTrace) {
+
+	trace := BitmapTrace{
+		Steps: make([]BitmapStep, 0),
+	}
+
+	indexes, ok := b.allocate(count, &trace)
+
+	return indexes, ok, trace
+}
+
+func (b *Bitmap) allocate(
+	count int,
+	trace *BitmapTrace,
+) ([]int, bool) {
+
+	indexes, ok := b.findFree(count, trace)
 
 	if !ok {
 		return nil, false
@@ -90,6 +135,8 @@ func (b *Bitmap) Allocate(count int) ([]int, bool) {
 
 	for _, index := range indexes {
 		b.Set(index)
+
+		trace.record("set", index)
 	}
 
 	return indexes, true
@@ -117,4 +164,49 @@ func (b *Bitmap) Snapshot() []bool {
 	}
 
 	return result
+}
+
+func (b *Bitmap) StateSnapshot() BitmapState {
+
+	words := make([]string, len(b.data))
+
+	for i, word := range b.data {
+		words[i] = fmt.Sprintf("%064b", word)
+	}
+
+	free := b.CountFree()
+
+	return BitmapState{
+		Size:     b.size,
+		Free:     free,
+		Occupied: b.size - free,
+		Bits:     b.Snapshot(),
+		Words:    words,
+	}
+}
+
+type BitmapStep struct {
+	Operation string `json:"operation"`
+	Index     int    `json:"index"`
+}
+
+type BitmapTrace struct {
+	Steps     []BitmapStep `json:"steps"`
+	Truncated bool         `json:"truncated"`
+}
+
+func (t *BitmapTrace) record(operation string, index int) {
+	if t == nil {
+		return
+	}
+
+	if len(t.Steps) >= 512 {
+		t.Truncated = true
+		return
+	}
+
+	t.Steps = append(t.Steps, BitmapStep{
+		Operation: operation,
+		Index:     index,
+	})
 }
