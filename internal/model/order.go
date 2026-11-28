@@ -29,6 +29,8 @@ type Order struct {
 	CreatedAt time.Time `gorm:"column:created_at" json:"created_at"`
 
 	UpdatedAt time.Time `gorm:"column:updated_at" json:"updated_at"`
+
+	SeatNumbers []int `gorm:"-" json:"seat_numbers,omitempty"`
 }
 
 func (Order) TableName() string {

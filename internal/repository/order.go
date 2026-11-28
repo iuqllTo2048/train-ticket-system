@@ -50,7 +50,26 @@ func (r *GORMOrderRepository) FindByOrderNo(
 		return model.Order{}, ErrOrderNotFound
 	}
 
-	return order, err
+	if err != nil {
+		return model.Order{}, err
+	}
+
+	// 根据订单主键查询对应的座位编号。
+	seatNumbers := make([]int, 0)
+
+	err = r.db.WithContext(ctx).
+		Model(&model.SeatAllocation{}).
+		Where("order_id = ?", order.ID).
+		Order("seat_no ASC").
+		Pluck("seat_no", &seatNumbers).Error
+
+	if err != nil {
+		return model.Order{}, err
+	}
+
+	order.SeatNumbers = seatNumbers
+
+	return order, nil
 }
 
 // ListByUserID 查询指定用户的全部订单。
@@ -61,10 +80,59 @@ func (r *GORMOrderRepository) ListByUserID(
 
 	orders := make([]model.Order, 0)
 
+	// 1. 查询用户全部订单。
 	err := r.db.WithContext(ctx).
 		Where("user_id = ?", userID).
 		Order("created_at DESC, id DESC").
 		Find(&orders).Error
 
-	return orders, err
+	if err != nil {
+		return nil, err
+	}
+
+	if len(orders) == 0 {
+		return orders, nil
+	}
+
+	// 2. 提取全部订单ID。
+	orderIDs := make([]uint64, 0, len(orders))
+
+	for _, order := range orders {
+		orderIDs = append(orderIDs, order.ID)
+	}
+
+	// 3. 批量查询座位记录。
+	var allocations []model.SeatAllocation
+
+	err = r.db.WithContext(ctx).
+		Where("order_id IN ?", orderIDs).
+		Order("order_id ASC, seat_no ASC").
+		Find(&allocations).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	// 4. 根据订单ID对座位进行分组。
+	seatMap := make(map[uint64][]int)
+
+	for _, allocation := range allocations {
+		if allocation.OrderID == nil {
+			continue
+		}
+
+		orderID := *allocation.OrderID
+
+		seatMap[orderID] = append(
+			seatMap[orderID],
+			allocation.SeatNo,
+		)
+	}
+
+	// 5. 将座位编号填充回订单对象。
+	for i := range orders {
+		orders[i].SeatNumbers = seatMap[orders[i].ID]
+	}
+
+	return orders, nil
 }

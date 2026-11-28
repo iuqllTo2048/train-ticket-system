@@ -7,11 +7,15 @@ import (
 	"errors"
 	"math"
 
+	"example.com/train-ticket-system/backend-app/internal/datastructure"
 	"example.com/train-ticket-system/backend-app/internal/model"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 var (
+	ErrSeatStateConflict = errors.New("座位占用状态与库存不一致")
+
 	ErrNotFound = errors.New("车次不存在")
 
 	ErrInsufficientSeats = errors.New("余票不足")
@@ -203,16 +207,13 @@ func (r *GORMTrainRepository) Purchase(
 	quantity int,
 ) (model.Order, error) {
 
-	// 防御性校验，避免非法数量进入数据库操作。
 	if quantity <= 0 || quantity > 10 {
 		return model.Order{}, errors.New("非法购票数量")
 	}
 
 	var order model.Order
 
-	// 在开启事务之前生成订单编号。
 	orderNo, err := generateOrderNo()
-
 	if err != nil {
 		return model.Order{}, err
 	}
@@ -220,11 +221,68 @@ func (r *GORMTrainRepository) Purchase(
 	err = r.db.WithContext(ctx).Transaction(
 		func(tx *gorm.DB) error {
 
-			// 第一步：数据库原子条件更新。
+			// 第一步：获取车次行锁。
+			var train model.Train
+
+			err := tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).
+				Where("id = ?", id).
+				Take(&train).Error
+
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return ErrNotFound
+			}
+
+			if err != nil {
+				return err
+			}
+
+			// 第二步：查询当前已占用座位。
+			var allocations []model.SeatAllocation
+
+			if err := tx.Clauses(clause.Locking{
+				Strength: "UPDATE",
+			}).
+				Where("train_id = ?", train.ID).
+				Find(&allocations).Error; err != nil {
+
+				return err
+			}
+
+			// 第三步：构建 Bitmap，恢复座位状态。
+			bitmap := datastructure.NewBitmap(
+				train.TotalSeats,
+			)
+
+			for _, allocation := range allocations {
+
+				index := allocation.SeatNo - 1
+
+				if index < 0 || index >= bitmap.Size() {
+					return ErrSeatStateConflict
+				}
+
+				bitmap.Set(index)
+			}
+
+			// 第四步：检查库存一致性。
+			if bitmap.CountFree() != train.AvailableSeats {
+				return ErrSeatStateConflict
+			}
+
+			// 第五步：使用 Bitmap 自动分配座位。
+			indexes, ok := bitmap.Allocate(quantity)
+
+			if !ok {
+				return ErrInsufficientSeats
+			}
+
+			// 第六步：扣减数据库库存。
 			result := tx.Model(&model.Train{}).
 				Where(
 					"id = ? AND available_seats >= ?",
-					id,
+					train.ID,
 					quantity,
 				).
 				Update(
@@ -239,45 +297,20 @@ func (r *GORMTrainRepository) Purchase(
 				return result.Error
 			}
 
-			// 第二步：判断是否成功扣票。
-			if result.RowsAffected == 0 {
-
-				var train model.Train
-
-				err := tx.Where("id = ?", id).
-					Take(&train).Error
-
-				if errors.Is(err, gorm.ErrRecordNotFound) {
-					return ErrNotFound
-				}
-
-				if err != nil {
-					return err
-				}
-
-				return ErrInsufficientSeats
+			if result.RowsAffected != 1 {
+				return ErrSeatStateConflict
 			}
 
-			// 第三步：在同一事务中查询车次信息。
-			var train model.Train
-
-			if err := tx.Where("id = ?", id).
-				Take(&train).Error; err != nil {
-
-				return err
-			}
-
-			// 防止计算订单金额时发生 int64 溢出。
+			// 第七步：生成正式订单。
 			if train.PriceCents <= 0 ||
 				train.PriceCents > math.MaxInt64/int64(quantity) {
 
 				return errors.New("订单金额不合法")
 			}
 
-			// 第四步：构造正式订单对象。
 			order = model.Order{
 				OrderNo:          orderNo,
-				TrainID:          id,
+				TrainID:          train.ID,
 				UserID:           userID,
 				Quantity:         quantity,
 				UnitPriceCents:   train.PriceCents,
@@ -285,14 +318,44 @@ func (r *GORMTrainRepository) Purchase(
 				Status:           model.OrderStatusSuccess,
 			}
 
-			// 第五步：写入正式订单。
 			if err := tx.Create(&order).Error; err != nil {
 				return err
 			}
 
-			// 第六步：保留原有购票流水。
+			// 第八步：持久化新分配的座位。
+			newAllocations := make(
+				[]model.SeatAllocation,
+				0,
+				quantity,
+			)
+
+			seatNumbers := make([]int, 0, quantity)
+
+			for _, index := range indexes {
+
+				seatNo := index + 1
+
+				newAllocations = append(
+					newAllocations,
+					model.SeatAllocation{
+						TrainID: train.ID,
+						SeatNo:  seatNo,
+						OrderID: &order.ID,
+					},
+				)
+
+				seatNumbers = append(seatNumbers, seatNo)
+			}
+
+			if err := tx.Create(&newAllocations).Error; err != nil {
+				return err
+			}
+
+			order.SeatNumbers = seatNumbers
+
+			// 第九步：写入原有购票流水。
 			log := model.PurchaseLog{
-				TrainID:  id,
+				TrainID:  train.ID,
 				Quantity: quantity,
 			}
 
@@ -300,11 +363,9 @@ func (r *GORMTrainRepository) Purchase(
 		},
 	)
 
-	// 事务执行失败，返回空订单及错误。
 	if err != nil {
 		return model.Order{}, err
 	}
 
-	// 只有事务成功提交才返回正式订单。
 	return order, nil
 }
