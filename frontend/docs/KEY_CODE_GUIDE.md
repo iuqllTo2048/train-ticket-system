@@ -41,6 +41,7 @@ Vue 页面／组件 → src/api TypeScript 模块 → Axios → Vite 同源代�
 | POST `/api/trains/:id/purchase/async` | `TrainHandler.purchaseAsync` |
 | GET `/api/tasks`、`/api/tasks/:id` | `TaskHandler.list`、`get` |
 | GET `/api/orders?user_id=…`、`/api/orders/:order_no` | `OrderHandler.list`、`get` |
+| POST `/api/orders/:order_no/cancel` | `OrderHandler.cancel` |
 | GET `/api/visualization/runtime` | `VisualizationHandler.runtime` |
 | GET `/api/visualization/trie`、`/api/visualization/trie/trace` | `VisualizationHandler.trie`、`trieTrace` |
 | GET `/api/visualization/heap` | `VisualizationHandler.heap` |
@@ -70,8 +71,9 @@ Vue 页面／组件 → src/api TypeScript 模块 → Axios → Vite 同源代�
 5. 从会话恢复时可以继续查询已知任务。POST 网络结果不明时可先查看订单，购票 POST 不会自动重试。停止等待只影响前端。
 6. [TasksPanel.vue](../src/components/visualization/TasksPanel.vue) 默认每秒更新任务列表，并支持按 ID 查单条。Go `time.Duration` 的纳秒转换为毫秒，Go 零时间显示为横线。快速完成的任务可能只采样到 `completed`。
 
-## Bitmap、队列与 Worker
+## 退票、Bitmap、队列与 Worker
 
+- 「我的订单」支持输入订单编号定位订单。在订单详情确认整单退票时，`OrderHandler.cancel` 校验演示用户 ID，`GORMOrderRepository.Cancel` 与购票共用车次行锁，在 MySQL 事务内释放座位、恢复余票并把订单标记为 `CANCELLED`。重复提交返回同一个已退票状态。历史订单缺失完整座位记录时返回冲突，保留原有库存。
 - [BitmapGrid.vue](../src/components/visualization/BitmapGrid.vue) 直接显示后端的布尔 `bitmap.bits`，座位号等于 bit 下标加 1。`words` 保持字符串。预演根据后端的 `before`、`after`、`seat_numbers`、`trace` 展示，实际占用差异来自两次真实快照。
 - `GORMTrainRepository.Purchase` 在同一事务中锁定车次、恢复位图、扣库存、写订单与座位。订单查询按 `order_id` 关联座位，旧订单缺少座位时页面会提示。
 - [RuntimePanel.vue](../src/components/visualization/RuntimePanel.vue) 通过 [useLiveRequest](../src/composables/useLiveRequest.ts) 读取 `QueueSnapshot`、`WorkersSnapshot` 的聚合接口。
@@ -90,11 +92,12 @@ Vue 页面／组件 → src/api TypeScript 模块 → Axios → Vite 同源代�
 
 ## 验证记录
 
-- 使用本机 Go 服务、MySQL 8 和 Playwright Chrome。验证站点联想的键盘操作、车次查询、后端推荐顺序、实验室各面板、队列手动刷新、Trie 回放和缩放、Heap 单步、Bitmap 预演，以及 390、768、1440 和 1920 像素宽度下的主要路由。
+- 使用本机 Go 服务、MySQL 8 和 Playwright Chrome。验证站点联想的键盘操作、车次查询、后端推荐顺序、数据化可视化平台各面板、队列手动刷新、Trie 回放和缩放、Heap 单步、Bitmap 预演，以及 390、768、1440 和 1920 像素宽度下的主要路由。
 - 使用专用验收车次和用户验证车次创建、查询、修改、删除，完成一次真实异步购票。核对 HTTP 202、任务结果引用、两张票的订单金额与座位 1、2、购买后的位图，以及有订单车次删除时的 HTTP 409。
+- 用同一新订单验证按订单号定位、退票、归属不匹配、并发重复请求和退票后重新购票，核对数据库库存和后端位图。
 - 轮询单元测试覆盖串行查询、任务失败、超时和取消。快照验收观察到稳定状态。没有制造并发负载以强制捕捉短暂的 Pending 或 Running。
-- 截图见 [screenshots](screenshots)。现有本地数据库已经有 `seat_allocations`。本次开发只改动 `frontend/`，没有执行数据库迁移。可从仓库初始化脚本补齐新环境的表结构仍是后续工作。
+- 截图见 [screenshots](screenshots)。初始化脚本包含 `seat_allocations`。本机的现有表结构继续使用。
 
 ## 设计取舍与限制
 
-首发采用现有 API 的数据字段。车次详情无日期、时刻和席别；座位图按编号排列，购票时由后台自动分配。系统使用演示用户 ID，不提供认证、支付、退票或换乘功能。刷新频率用于课堂观察，无法保证捕捉短暂的队列和任务状态。前端只在本次等待期间及当前浏览器会话中记住任务 ID，服务重启后的内存任务可能无法继续查询。
+车次详情无日期、时刻和席别。座位图按编号排列，购票时由后台自动分配。系统使用演示用户 ID，支持整单退票。支付、现金退款、部分退票、认证和换乘留作扩展。刷新频率用于课堂观察，无法保证捕捉短暂的队列和任务状态。前端在当前浏览器会话中记住待查任务 ID，服务重启后的内存任务可能无法继续查询。

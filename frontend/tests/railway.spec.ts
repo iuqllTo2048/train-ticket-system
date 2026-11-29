@@ -4,7 +4,7 @@ import type { HeapRun, Order, SeatSnapshot, Train } from '../src/types/api'
 
 const screenshots = 'docs/screenshots'
 async function capture(page: Page, name: string) {
-  if (process.env.RAILWAY_CAPTURE !== '1') return
+  if (process.env.RAILWAY_CAPTURE !== '1' && process.env.RAILWAY_CAPTURE !== name) return
   await mkdir(screenshots, { recursive: true })
   await page.screenshot({ path: `${screenshots}/${name}.png`, fullPage: true, animations: 'disabled' })
 }
@@ -197,9 +197,10 @@ test('isolated database CRUD and purchase from one click to the real order', asy
   await capture(page, 'booking-result')
   await page.getByRole('link', { name: '查看详情' }).click()
   await expect(page.getByRole('heading', { name: '订单详情' })).toBeVisible()
-  await expect(page.getByText(orders[0]!.order_no, { exact: true })).toBeVisible()
+  await expect(page.getByRole('article').getByText(orders[0]!.order_no, { exact: true })).toBeVisible()
   await page.getByRole('link', { name: '我的订单' }).first().click()
-  await expect(page.getByText(orders[0]!.order_no, { exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/\/orders$/)
+  await expect(page.getByRole('article').getByText(orders[0]!.order_no, { exact: true })).toBeVisible()
   await page.goto('/lab/tasks')
   await expect(page.getByRole('link', { name: orders[0]!.order_no })).toBeVisible()
   await page.getByRole('button', { name: `#${receipt.task_id}`, exact: true }).click()
@@ -212,5 +213,51 @@ test('isolated database CRUD and purchase from one click to the real order', asy
   await page.getByRole('button', { name: '确认删除' }).click()
   expect((await conflict).status()).toBe(409)
   await expect(page.getByRole('alert')).toContainText('有关联的购票记录')
+
+  const orderNo = orders[0]!.order_no
+  const orderPath = `/api/orders/${encodeURIComponent(orderNo)}`
+  const cancelPath = `${orderPath}/cancel`
+  const bitmapPath = `/api/visualization/bitmap/${bookingId}`
+  const wrongOwner = await page.request.post(cancelPath, { data: { user_id: userId.toLowerCase() } })
+  expect(wrongOwner.status()).toBe(404)
+  expect((await (await page.request.get(bitmapPath)).json()).data.bitmap.bits).toEqual([true, true])
+
+  await page.goto('/orders')
+  await page.getByLabel('订单编号').fill(orderNo)
+  await page.getByRole('button', { name: '查找订单' }).click()
+  await page.getByRole('button', { name: '申请退票' }).click()
+  const refundDialog = page.getByRole('dialog', { name: '确认退票' })
+  await expect(refundDialog).toContainText('2 张票将全部退回')
+  await refundDialog.getByRole('button', { name: '保留车票' }).click()
+  await expect(page.getByRole('button', { name: '申请退票' })).toBeVisible()
+  await page.getByRole('button', { name: '申请退票' }).click()
+  const firstCancel = page.waitForRequest(request => request.method() === 'POST' && request.url().endsWith(cancelPath))
+  await refundDialog.getByRole('button', { name: '确认退票' }).click()
+  await firstCancel
+  const retries = await Promise.all(Array.from({ length: 7 }, () =>
+    page.request.post(cancelPath, { data: { user_id: userId } }),
+  ))
+  for (const response of retries) {
+    expect(response.status()).toBe(200)
+    expect((await response.json()).data.status).toBe('CANCELLED')
+  }
+  await expect(page.getByText('退票成功，座位已释放，可重新预订。')).toBeVisible()
+  await expect(page.getByText('已退票', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '申请退票' })).toHaveCount(0)
+  const freed: SeatSnapshot = (await (await page.request.get(bitmapPath)).json()).data
+  expect(freed.available_seats).toBe(2)
+  expect(freed.bitmap.bits).toEqual([false, false])
+  const refunded: Order = (await (await page.request.get(orderPath)).json()).data
+  expect(refunded).toMatchObject({ status: 'CANCELLED', total_amount_cents: 9790, quantity: 2 })
+  expect(refunded.seat_numbers ?? []).toEqual([])
+  await capture(page, 'refund-result')
+
+  const bookAgain = await page.request.post(`/api/trains/${bookingId}/purchase`, { data: { user_id: `${userId}-REB`, quantity: 2 } })
+  expect(bookAgain.status()).toBe(201)
+  expect((await bookAgain.json()).data.seat_numbers).toEqual([1, 2])
+  expect((await page.request.post(cancelPath, { data: { user_id: userId } })).status()).toBe(200)
+  const repurchased: SeatSnapshot = (await (await page.request.get(bitmapPath)).json()).data
+  expect(repurchased.available_seats).toBe(0)
+  expect(repurchased.bitmap.bits).toEqual([true, true])
   console.log(`Isolated fixture retained: ${bookingId}, ${userId}`)
 })

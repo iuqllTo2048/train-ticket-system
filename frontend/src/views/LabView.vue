@@ -19,8 +19,8 @@ const current = computed(() => panels.find(panel => panel.id === route.params.pa
   <div class="lab-shell">
     <div class="container lab-container">
       <aside class="lab-sidebar">
-        <div class="lab-brand"><span><Terminal :size="23" /></span><div><strong>运行实验室</strong><small>RUNTIME LAB</small></div></div>
-        <nav aria-label="实验室面板">
+        <div class="lab-brand"><span><Terminal :size="23" /></span><div><strong>数据化可视化平台</strong><small>DATA VISUALIZATION</small></div></div>
+        <nav aria-label="数据化可视化平台面板">
           <RouterLink v-for="panel in panels" :key="panel.id" :to="{ name: 'lab', params: { panel: panel.id === 'runtime' ? '' : panel.id } }"
             :class="{ active: panel.id === current.id }" :aria-current="panel.id === current.id ? 'page' : undefined">
             <component :is="panel.icon" :size="18" />{{ panel.label }}

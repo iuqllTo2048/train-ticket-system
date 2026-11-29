@@ -71,7 +71,7 @@ onMounted(() => void load())
         <span class="square-icon"><Ticket :size="22" /></span><span><strong>我的订单</strong><small>查看已购车票和座位编号</small></span><ArrowRight :size="20" />
       </RouterLink>
       <RouterLink class="shortcut surface" to="/lab">
-        <span class="square-icon"><FlaskConical :size="22" /></span><span><strong>运行实验室</strong><small>观察队列、任务与算法运行过程</small></span><ArrowRight :size="20" />
+        <span class="square-icon"><FlaskConical :size="22" /></span><span><strong>数据化可视化平台</strong><small>观察队列、任务与算法运行过程</small></span><ArrowRight :size="20" />
       </RouterLink>
     </div>
   </div>

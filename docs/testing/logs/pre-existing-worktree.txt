@@ -1,0 +1,24 @@
+ M db/schema.sql
+ M frontend/README.md
+ M frontend/docs/KEY_CODE_GUIDE.md
+ M frontend/src/api/order.ts
+ M frontend/src/components/booking/OrderCard.vue
+ M frontend/src/format.ts
+ M frontend/src/layouts/AppLayout.vue
+ M frontend/src/router/index.ts
+ M frontend/src/views/HomeView.vue
+ M frontend/src/views/LabView.vue
+ M frontend/src/views/OrderDetailView.vue
+ M frontend/src/views/OrdersView.vue
+ M frontend/tests/railway.spec.ts
+ M internal/handler/order.go
+ M internal/repository/order.go
+ M internal/service/order.go
+?? docs/
+?? frontend/docs/EXPERIMENT_3_REPORT_DRAFT.md
+?? frontend/docs/screenshots/refund-result.png
+?? frontend/docs/screenshots/report-autocomplete.png
+?? frontend/docs/screenshots/report-heap.png
+?? frontend/docs/screenshots/report-queue.png
+?? frontend/docs/screenshots/report-recommendations.png
+?? frontend/docs/screenshots/report-trie.png

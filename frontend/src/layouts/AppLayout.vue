@@ -35,7 +35,7 @@ function saveUser() {
       <nav id="primary-nav" aria-label="主导航" :class="{ 'nav-open': navOpen }">
         <RouterLink :class="{ current: ['home', 'trains', 'booking'].includes(String($route.name)) }" to="/" @click="navOpen = false">车票预订</RouterLink>
         <RouterLink :class="{ current: ['orders', 'order'].includes(String($route.name)) }" to="/orders" @click="navOpen = false">我的订单</RouterLink>
-        <RouterLink :class="{ current: $route.name === 'lab' }" to="/lab" @click="navOpen = false">运行实验室</RouterLink>
+        <RouterLink :class="{ current: $route.name === 'lab' }" to="/lab" @click="navOpen = false">数据化可视化平台</RouterLink>
         <RouterLink :class="{ current: $route.name === 'admin' }" to="/admin/trains" @click="navOpen = false">车次管理</RouterLink>
       </nav>
       <button class="user-trigger" type="button" aria-haspopup="dialog" @click="openUser">

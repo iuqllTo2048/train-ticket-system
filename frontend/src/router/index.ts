@@ -13,7 +13,7 @@ const router = createRouter({
     { path: '/orders', name: 'orders', component: () => import('../views/OrdersView.vue'), meta: { title: '我的订单' } },
     { path: '/orders/:orderNo', name: 'order', component: () => import('../views/OrderDetailView.vue'), meta: { title: '订单详情' } },
     { path: '/admin/trains', name: 'admin', component: () => import('../views/AdminTrainsView.vue'), meta: { title: '车次管理' } },
-    { path: '/lab/:panel(runtime|tasks|trie|heap|bitmap)?', name: 'lab', component: () => import('../views/LabView.vue'), meta: { title: '运行实验室' } },
+    { path: '/lab/:panel(runtime|tasks|trie|heap|bitmap)?', name: 'lab', component: () => import('../views/LabView.vue'), meta: { title: '数据化可视化平台' } },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundView.vue'), meta: { title: '页面未找到' } },
   ],
 })

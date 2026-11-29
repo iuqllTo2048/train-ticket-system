@@ -1,0 +1,16 @@
+{
+  "time": "2026-11-29T11:31:41.8566836+08:00",
+  "os": "Microsoft Windows 11 家庭版 中文版",
+  "build": "26200",
+  "cpu": "Intel(R) Core(TM) Ultra 7 255HX",
+  "logical_cpu": 20,
+  "ram_gib": 15.43,
+  "go": "go version go1.27.3 windows/amd64",
+  "node": "v22.23.2",
+  "mysql": "8.0.37",
+  "git": "7f8ea0a9d1f307403681a61d59c2a02317934b4d",
+  "worker_count": 3,
+  "queue_capacity": 8,
+  "database": "train_ticket_app",
+  "isolation": "Unique QA run IDs, existing schema, no migrations"
+}

@@ -1,0 +1,12 @@
+{
+  "total_cases": 209,
+  "status": {
+    "PASS": 209
+  },
+  "denominator": "leaf Go test + HTTP scenario + benchmark configuration + frontend test; parent Go containers and benchmark repetitions excluded",
+  "go_leaf": 87,
+  "http_cases": 49,
+  "benchmark_configurations": 65,
+  "benchmark_measurements": 195,
+  "frontend_cases": 8
+}

@@ -1,0 +1,55 @@
+
+> xingyuan-railway@1.0.0 build
+> npm run typecheck && vite build
+
+
+> xingyuan-railway@1.0.0 typecheck
+> vue-tsc --noEmit
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1815 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                              0.61 kB │ gzip:  0.44 kB
+dist/assets/railway-hero-BoE04iv-.jpg                                      345.14 kB
+dist/assets/OrderDetailView-BQSgQvYs.css                                     0.09 kB │ gzip:  0.10 kB
+dist/assets/OrdersView-CSqpLqrd.css                                          0.24 kB │ gzip:  0.18 kB
+dist/assets/LabView-Drlih9U-.css                                            10.61 kB │ gzip:  3.17 kB
+dist/assets/index-CVXuSc9L.css                                              19.62 kB │ gzip:  5.48 kB
+dist/assets/_plugin-vue_export-helper-DlAUqK2U.js                            0.09 kB │ gzip:  0.10 kB
+dist/assets/minus-55eC7aA-.js                                                0.11 kB │ gzip:  0.13 kB
+dist/assets/plus-B2yxOGfB.js                                                 0.15 kB │ gzip:  0.15 kB
+dist/assets/task-CS1CDvx7.js                                                 0.16 kB │ gzip:  0.15 kB
+dist/assets/arrow-right-B6KrcGjz.js                                          0.16 kB │ gzip:  0.16 kB
+dist/assets/search-BLgHNzsB.js                                               0.17 kB │ gzip:  0.16 kB
+dist/assets/chevron-right-Bcg3yHs8.js                                        0.21 kB │ gzip:  0.17 kB
+dist/assets/flask-conical-uipchtuU.js                                        0.30 kB │ gzip:  0.23 kB
+dist/assets/ticket-CLto_AVo.js                                               0.32 kB │ gzip:  0.21 kB
+dist/assets/refresh-cw-DVb421XE.js                                           0.32 kB │ gzip:  0.22 kB
+dist/assets/armchair-DsHYNRgT.js                                             0.36 kB │ gzip:  0.23 kB
+dist/assets/visualization-CrviWfMJ.js                                        0.43 kB │ gzip:  0.26 kB
+dist/assets/format-Sd4NCxaO.js                                               0.49 kB │ gzip:  0.38 kB
+dist/assets/train-DRAj-w3p.js                                                0.49 kB │ gzip:  0.30 kB
+dist/assets/NotFoundView-C-UIvzVM.js                                         0.49 kB │ gzip:  0.39 kB
+dist/assets/LiveControls.vue_vue_type_script_setup_true_lang-Diz9AVlU.js     1.41 kB │ gzip:  0.87 kB
+dist/assets/RouteSearch.vue_vue_type_script_setup_true_lang-7V1a-dlr.js      1.80 kB │ gzip:  1.00 kB
+dist/assets/OrderCard.vue_vue_type_script_setup_true_lang-EAykQYop.js        2.27 kB │ gzip:  1.21 kB
+dist/assets/OrdersView-CbAquSaS.js                                           2.32 kB │ gzip:  1.36 kB
+dist/assets/OrderDetailView-Wm38dg02.js                                      3.27 kB │ gzip:  1.76 kB
+dist/assets/TasksPanel-BKLcLyTG.js                                           3.50 kB │ gzip:  1.78 kB
+dist/assets/HomeView-BAc2Zit0.js                                             3.69 kB │ gzip:  1.92 kB
+dist/assets/BitmapGrid.vue_vue_type_script_setup_true_lang-BZsw7GgD.js       3.83 kB │ gzip:  1.62 kB
+dist/assets/LabView-DqxZPdjf.js                                              4.05 kB │ gzip:  1.90 kB
+dist/assets/StationInput.vue_vue_type_script_setup_true_lang-0iG70X3Y.js     4.18 kB │ gzip:  2.09 kB
+dist/assets/BitmapPanel-CpYpClTE.js                                          4.53 kB │ gzip:  2.22 kB
+dist/assets/GraphViewport.vue_vue_type_script_setup_true_lang-CWNH7DhJ.js    4.72 kB │ gzip:  2.13 kB
+dist/assets/TrainsView-DE9W0OmX.js                                           5.65 kB │ gzip:  2.60 kB
+dist/assets/TriePanel-C5RHPyHp.js                                            5.99 kB │ gzip:  2.93 kB
+dist/assets/HeapPanel-CB952XzE.js                                            6.29 kB │ gzip:  3.09 kB
+dist/assets/AdminTrainsView-Bw787DLK.js                                      7.18 kB │ gzip:  3.07 kB
+dist/assets/RuntimePanel-B8DwcliY.js                                         9.01 kB │ gzip:  3.72 kB
+dist/assets/BookingView-BLVWOtsc.js                                         11.23 kB │ gzip:  4.85 kB
+dist/assets/useRequest-Clvx3MSk.js                                          61.60 kB │ gzip: 23.43 kB
+dist/assets/index-BiA8xyAq.js                                              123.28 kB │ gzip: 48.64 kB
+✓ built in 3.41s

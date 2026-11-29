@@ -1,0 +1,16 @@
+=== RUN   TestBlockingConditionSynchronization
+=== RUN   TestBlockingConditionSynchronization/producer=true/close=true
+    comprehensive_test.go:63: durably blocked=true awakened=true accepted=false
+=== RUN   TestBlockingConditionSynchronization/producer=true/close=false
+    comprehensive_test.go:63: durably blocked=true awakened=true accepted=true
+=== RUN   TestBlockingConditionSynchronization/producer=false/close=true
+    comprehensive_test.go:63: durably blocked=true awakened=true accepted=false
+=== RUN   TestBlockingConditionSynchronization/producer=false/close=false
+    comprehensive_test.go:63: durably blocked=true awakened=true accepted=true
+--- PASS: TestBlockingConditionSynchronization (0.00s)
+    --- PASS: TestBlockingConditionSynchronization/producer=true/close=true (0.00s)
+    --- PASS: TestBlockingConditionSynchronization/producer=true/close=false (0.00s)
+    --- PASS: TestBlockingConditionSynchronization/producer=false/close=true (0.00s)
+    --- PASS: TestBlockingConditionSynchronization/producer=false/close=false (0.00s)
+PASS
+ok  	example.com/train-ticket-system/backend-app/internal/datastructure	0.441s

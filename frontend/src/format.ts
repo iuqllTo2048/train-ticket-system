@@ -13,4 +13,4 @@ export const taskLabels: Record<TaskStatus, string> = {
   pending: '等待执行', running: '执行中', completed: '已完成', failed: '执行失败',
 }
 export const orderLabel = (status: string) =>
-  ({ SUCCESS: '购票成功', CANCELLED: '已取消' }[status] ?? status)
+  ({ SUCCESS: '购票成功', CANCELLED: '已退票' }[status] ?? status)

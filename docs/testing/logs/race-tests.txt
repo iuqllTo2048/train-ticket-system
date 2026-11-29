@@ -1,0 +1,193 @@
+=== RUN   TestBitmapBasic
+    bitmap_test.go:31: 占用后的底层数据：[1000000000000000000000000000000000000000000000000000000000000001 1000000000000000000000000000000000000000000000000000000000100001 0000000000000000000000000000000000000000000000000000000000000011]
+    bitmap_test.go:47: 释放后的底层数据：[0000000000000000000000000000000000000000000000000000000000000001 1000000000000000000000000000000000000000000000000000000000100000 0000000000000000000000000000000000000000000000000000000000000001]
+    bitmap_test.go:49: Bitmap 基础操作与跨64位边界测试通过
+--- PASS: TestBitmapBasic (0.00s)
+=== RUN   TestBitmapAllocate
+    bitmap_test.go:71: 第一次分配下标：[63 64]
+    bitmap_test.go:88: 余票不足时，Bitmap保持不变
+    bitmap_test.go:100: 第二次分配下标：[63 65]
+    bitmap_test.go:114: Bitmap批量分配、释放及快照测试通过
+--- PASS: TestBitmapAllocate (0.00s)
+=== RUN   TestBlockingQueueBasic
+    blocking_queue_test.go:43: BlockingQueue 基础功能测试通过
+--- PASS: TestBlockingQueueBasic (0.00s)
+=== RUN   TestBlockingQueueConsumerWait
+    blocking_queue_test.go:67: 空队列：尚未收到消费者结果
+    blocking_queue_test.go:80: 消费者被唤醒，成功出队: 100
+--- PASS: TestBlockingQueueConsumerWait (0.10s)
+=== RUN   TestBlockingQueueProducerWait
+    blocking_queue_test.go:106: 满队列：生产者尚未返回
+    blocking_queue_test.go:123: 生产者被唤醒，成功入队 200
+--- PASS: TestBlockingQueueProducerWait (0.10s)
+=== RUN   TestBlockingQueueConcurrent
+    blocking_queue_test.go:229: 生产者数量: 4
+    blocking_queue_test.go:230: 消费者数量: 3
+    blocking_queue_test.go:231: 成功处理元素: 100
+    blocking_queue_test.go:232: 无元素丢失，无重复元素
+--- PASS: TestBlockingQueueConcurrent (0.00s)
+=== RUN   TestBlockingConditionSynchronization
+=== RUN   TestBlockingConditionSynchronization/producer=true/close=true
+    comprehensive_test.go:63: durably blocked=true awakened=true accepted=false
+=== RUN   TestBlockingConditionSynchronization/producer=true/close=false
+    comprehensive_test.go:63: durably blocked=true awakened=true accepted=true
+=== RUN   TestBlockingConditionSynchronization/producer=false/close=true
+    comprehensive_test.go:63: durably blocked=true awakened=true accepted=false
+=== RUN   TestBlockingConditionSynchronization/producer=false/close=false
+    comprehensive_test.go:63: durably blocked=true awakened=true accepted=true
+--- PASS: TestBlockingConditionSynchronization (0.00s)
+    --- PASS: TestBlockingConditionSynchronization/producer=true/close=true (0.00s)
+    --- PASS: TestBlockingConditionSynchronization/producer=true/close=false (0.00s)
+    --- PASS: TestBlockingConditionSynchronization/producer=false/close=true (0.00s)
+    --- PASS: TestBlockingConditionSynchronization/producer=false/close=false (0.00s)
+=== RUN   TestTrieContracts
+=== RUN   TestTrieContracts/TR-01
+    comprehensive_test.go:95: prefix="成都" limit=10 result=[成都 成都东 成都南 成都市域站]
+=== RUN   TestTrieContracts/TR-03
+    comprehensive_test.go:95: prefix="成都市" limit=10 result=[成都市域站]
+=== RUN   TestTrieContracts/TR-04
+    comprehensive_test.go:95: prefix="Ch" limit=10 result=[Chengdu Chongqing]
+=== RUN   TestTrieContracts/TR-05
+    comprehensive_test.go:95: prefix="不存在" limit=10 result=[]
+=== RUN   TestTrieContracts/TR-06
+    comprehensive_test.go:95: prefix="成都" limit=2 result=[成都 成都东]
+=== RUN   TestTrieContracts/TR-07
+    comprehensive_test.go:95: prefix="成都东" limit=10 result=[成都东]
+=== RUN   TestTrieContracts/TR-08
+    comprehensive_test.go:95: prefix="" limit=20 result=[Chengdu Chongqing 成都 成都东 成都南 成都市域站 重庆北 重庆西]
+=== RUN   TestTrieContracts/TR-09
+    comprehensive_test.go:95: prefix="成都" limit=0 result=[]
+=== RUN   TestTrieContracts/TR-09-negative
+    comprehensive_test.go:95: prefix="成都" limit=-1 result=[]
+=== RUN   TestTrieContracts/TR-02
+    comprehensive_test.go:102: 成都东=true 成=false
+--- PASS: TestTrieContracts (0.00s)
+    --- PASS: TestTrieContracts/TR-01 (0.00s)
+    --- PASS: TestTrieContracts/TR-03 (0.00s)
+    --- PASS: TestTrieContracts/TR-04 (0.00s)
+    --- PASS: TestTrieContracts/TR-05 (0.00s)
+    --- PASS: TestTrieContracts/TR-06 (0.00s)
+    --- PASS: TestTrieContracts/TR-07 (0.00s)
+    --- PASS: TestTrieContracts/TR-08 (0.00s)
+    --- PASS: TestTrieContracts/TR-09 (0.00s)
+    --- PASS: TestTrieContracts/TR-09-negative (0.00s)
+    --- PASS: TestTrieContracts/TR-02 (0.00s)
+=== RUN   TestHeapContracts
+=== RUN   TestHeapContracts/empty
+    comprehensive_test.go:114: Pop=false Peek=false
+=== RUN   TestHeapContracts/single-peek
+    comprehensive_test.go:126: Peek=7 Len=1 Pop=7 Len=0
+=== RUN   TestHeapContracts/seeded-duplicates
+    comprehensive_test.go:142: seed=20261129 1000 Push/Pop including ties matched sort.Ints
+--- PASS: TestHeapContracts (0.00s)
+    --- PASS: TestHeapContracts/empty (0.00s)
+    --- PASS: TestHeapContracts/single-peek (0.00s)
+    --- PASS: TestHeapContracts/seeded-duplicates (0.00s)
+=== RUN   TestBitmapContracts
+=== RUN   TestBitmapContracts/BM-01
+    comprehensive_test.go:152: capacity=100 uint64_words=2 free=100
+=== RUN   TestBitmapContracts/BM-02-05
+    comprehensive_test.go:171: indices 0,63,64,99 set/test/clear passed; free=100
+=== RUN   TestBitmapContracts/BM-06-08
+    comprehensive_test.go:186: occupied seats=2,4,5 allocated indices=0,2; insufficient allocation unchanged
+=== RUN   TestBitmapContracts/BM-09
+    comprehensive_test.go:215: invalid quantities unchanged; invalid indices and size panic
+--- PASS: TestBitmapContracts (0.00s)
+    --- PASS: TestBitmapContracts/BM-01 (0.00s)
+    --- PASS: TestBitmapContracts/BM-02-05 (0.00s)
+    --- PASS: TestBitmapContracts/BM-06-08 (0.00s)
+    --- PASS: TestBitmapContracts/BM-09 (0.00s)
+=== RUN   TestRingPhysicalWrap
+    comprehensive_test.go:232: physical=[60 70 30 40 50] logical=[30 40 50 60 70] head=2 tail=2 size=5
+    comprehensive_test.go:249: head=tail distinguished by size; capacity 0,-1 panic
+--- PASS: TestRingPhysicalWrap (0.00s)
+=== RUN   TestBlockingCloseWaiters
+=== RUN   TestBlockingCloseWaiters/producer=true
+    comprehensive_test.go:300: attempt signalled; Close woke/completed caller; closed Enqueue=false; drained existing item
+=== RUN   TestBlockingCloseWaiters/producer=false
+    comprehensive_test.go:300: attempt signalled; Close woke/completed caller; closed Enqueue=false; drained existing item
+--- PASS: TestBlockingCloseWaiters (0.00s)
+    --- PASS: TestBlockingCloseWaiters/producer=true (0.00s)
+    --- PASS: TestBlockingCloseWaiters/producer=false (0.00s)
+=== RUN   TestBlockingMultiProducerConsumer
+    comprehensive_test.go:343: produced=400 consumed=400 missing=0 duplicate=0
+--- PASS: TestBlockingMultiProducerConsumer (0.00s)
+=== RUN   TestBitmapStorage
+    experiment_benchmark_test.go:109: capacity=64 words=1 bitmap_payload_bytes=8 bool_payload_bytes=64 (slice headers excluded)
+    experiment_benchmark_test.go:109: capacity=65 words=2 bitmap_payload_bytes=16 bool_payload_bytes=65 (slice headers excluded)
+    experiment_benchmark_test.go:109: capacity=100 words=2 bitmap_payload_bytes=16 bool_payload_bytes=100 (slice headers excluded)
+    experiment_benchmark_test.go:109: capacity=1000 words=16 bitmap_payload_bytes=128 bool_payload_bytes=1000 (slice headers excluded)
+    experiment_benchmark_test.go:109: capacity=10000 words=157 bitmap_payload_bytes=1256 bool_payload_bytes=10000 (slice headers excluded)
+--- PASS: TestBitmapStorage (0.00s)
+=== RUN   TestMinHeap
+    heap_test.go:30: 小顶堆取出顺序: [10 20 30 50 80]
+--- PASS: TestMinHeap (0.00s)
+=== RUN   TestMaxHeap
+    heap_test.go:65: 大顶堆取出顺序: [80 50 30 20 10]
+--- PASS: TestMaxHeap (0.00s)
+=== RUN   TestHeapStruct
+    heap_test.go:88: 最低票价车次: {ID:G103 Price:65}
+--- PASS: TestHeapStruct (0.00s)
+=== RUN   TestRingQueue
+    ring_queue_test.go:55: 环形队列物理存储: [60 70 30 40 50]
+    ring_queue_test.go:56: 环形队列逻辑顺序: [30 40 50 60 70]
+    ring_queue_test.go:57: head=2 tail=2 size=5
+--- PASS: TestRingQueue (0.00s)
+=== RUN   TestTrieSearch
+    trie_test.go:38: Trie 插入与精确查找测试通过
+--- PASS: TestTrieSearch (0.00s)
+=== RUN   TestTrieSearchPrefix
+    trie_test.go:76: 成都前缀搜索结果: [成都 成都东 成都南 成都市域站]
+    trie_test.go:90: 成都市前缀搜索结果: [成都市域站]
+--- PASS: TestTrieSearchPrefix (0.00s)
+=== RUN   TestTrieLimit
+    trie_test.go:114: limit=2 搜索结果: [成都 成都东]
+    trie_test.go:133: 空前缀搜索结果: [成都 成都东 成都南 成都市域站 重庆北]
+    trie_test.go:142: Trie 边界情况测试通过
+--- PASS: TestTrieLimit (0.00s)
+PASS
+ok  	example.com/train-ticket-system/backend-app/internal/datastructure	1.590s
+=== RUN   TestTwentyTasksThreeWorkers
+    comprehensive_test.go:63: workers=3 accepted=20 max_running=3 completed=20 active=0
+--- PASS: TestTwentyTasksThreeWorkers (0.00s)
+=== RUN   TestWorkerPoolConcurrencyAndShutdown
+--- PASS: TestWorkerPoolConcurrencyAndShutdown (0.00s)
+=== RUN   TestWorkerPoolContinuesAfterPanic
+2026/11/29 11:36:55 worker task panic: 测试任务触发 panic
+goroutine 25 [running]:
+runtime/debug.Stack()
+	D:/gogogo/src/runtime/debug/stack.go:26 +0x67
+example.com/train-ticket-system/backend-app/internal/workerpool.runTask.func1()
+	D:/gogogo/train-ticket-system/backend-app/internal/workerpool/worker_pool.go:129 +0x45
+panic({0x14040e9c0?, 0x14029c5f0?})
+	D:/gogogo/src/runtime/panic.go:859 +0x125
+example.com/train-ticket-system/backend-app/internal/workerpool.TestWorkerPoolContinuesAfterPanic.func1()
+	D:/gogogo/train-ticket-system/backend-app/internal/workerpool/worker_pool_test.go:68 +0x2b
+example.com/train-ticket-system/backend-app/internal/workerpool.runTask(0x1404329d8)
+	D:/gogogo/train-ticket-system/backend-app/internal/workerpool/worker_pool.go:133 +0x3d
+example.com/train-ticket-system/backend-app/internal/workerpool.(*WorkerPool).worker(0xc0001581e0, 0x0)
+	D:/gogogo/train-ticket-system/backend-app/internal/workerpool/worker_pool.go:119 +0x173
+created by example.com/train-ticket-system/backend-app/internal/workerpool.NewWorkerPool in goroutine 24
+	D:/gogogo/train-ticket-system/backend-app/internal/workerpool/worker_pool.go:61 +0x225
+--- PASS: TestWorkerPoolContinuesAfterPanic (0.04s)
+PASS
+ok  	example.com/train-ticket-system/backend-app/internal/workerpool	1.390s
+=== RUN   TestTaskResultAndQueries
+    comprehensive_test.go:45: unique IDs=1,2 running=running pending=pending completed=completed result=ORD-RESULT missing=false
+--- PASS: TestTaskResultAndQueries (0.00s)
+=== RUN   TestTaskLifecycle
+    task_manager_test.go:74: 任务1：Running
+    task_manager_test.go:75: 任务2：Pending
+    task_manager_test.go:119: 任务1：completed，执行耗时：0s
+    task_manager_test.go:119: 任务2：completed，执行耗时：0s
+--- PASS: TestTaskLifecycle (0.00s)
+=== RUN   TestTaskFailure
+    task_manager_test.go:182: 业务错误：余票不足
+    task_manager_test.go:183: panic 错误：task panic: 模拟系统异常
+    task_manager_test.go:184: 后续任务正常完成，Worker 未退出
+--- PASS: TestTaskFailure (0.00s)
+=== RUN   TestTaskRejected
+    task_manager_test.go:232: 任务提交被拒绝：worker pool rejected task
+--- PASS: TestTaskRejected (0.00s)
+PASS
+ok  	example.com/train-ticket-system/backend-app/internal/taskmanager	1.342s

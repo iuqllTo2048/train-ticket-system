@@ -96,3 +96,17 @@ CREATE TABLE IF NOT EXISTS orders (
                                       INDEX idx_order_user (user_id)
 
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS seat_allocations (
+    train_id VARCHAR(32) NOT NULL,
+    seat_no INT NOT NULL,
+    order_id BIGINT UNSIGNED DEFAULT NULL,
+
+    PRIMARY KEY (train_id, seat_no),
+    INDEX idx_allocation_order (order_id),
+    CONSTRAINT fk_allocation_order FOREIGN KEY (order_id)
+        REFERENCES orders(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_allocation_train FOREIGN KEY (train_id)
+        REFERENCES trains(id) ON DELETE RESTRICT,
+    CONSTRAINT ck_allocation_seat CHECK (seat_no > 0)
+) ENGINE=InnoDB;

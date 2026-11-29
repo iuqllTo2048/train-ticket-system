@@ -23,7 +23,7 @@ defineProps<{ order: Order; link?: boolean }>()
     <div class="order-seats">
       <Armchair :size="18" /><strong>座位编号</strong>
       <template v-if="order.seat_numbers?.length"><span v-for="seat in order.seat_numbers" :key="seat" class="seat-number">{{ seat }}</span></template>
-      <span v-else class="muted">暂无座位编号</span>
+      <span v-else class="muted">{{ order.status === 'CANCELLED' ? '座位已释放' : '暂无座位编号' }}</span>
     </div>
     <footer v-if="link" class="order-card-foot"><RouterLink class="button secondary small" :to="{ name: 'order', params: { orderNo: order.order_no } }">查看详情</RouterLink></footer>
   </article>

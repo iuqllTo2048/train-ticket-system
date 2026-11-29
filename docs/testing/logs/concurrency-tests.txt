@@ -1,0 +1,153 @@
+{
+  "C-01-SYNC100": {
+    "train": "Q261129113527-SYNC100",
+    "requests": 100,
+    "accepted": 100,
+    "success": 10,
+    "insufficient": 90,
+    "rejected": 0,
+    "timeout_or_network": 0,
+    "other": 0,
+    "unfinished": 0,
+    "tasks_completed": 0,
+    "tasks_failed": 0,
+    "total_ms": 144.785,
+    "response_ms": {
+      "min": 10.185,
+      "median": 71.844,
+      "p95": 96.315,
+      "max": 98.405
+    },
+    "settled_total_ms": 144.855,
+    "database": {
+      "logs": 10,
+      "orders": 10,
+      "initial": 10,
+      "available": 0,
+      "allocations": 10,
+      "active_orders": 10,
+      "invalid_seats": 0,
+      "distinct_seats": 10,
+      "active_quantity": 10,
+      "logged_quantity": 10,
+      "cancelled_orders": 0,
+      "duplicate_seats": 0,
+      "consistent": true
+    }
+  },
+  "C-01-ASYNC100": {
+    "train": "Q261129113527-ASYNC100",
+    "requests": 100,
+    "accepted": 100,
+    "success": 10,
+    "insufficient": 90,
+    "rejected": 0,
+    "timeout_or_network": 0,
+    "other": 0,
+    "unfinished": 0,
+    "tasks_completed": 10,
+    "tasks_failed": 90,
+    "total_ms": 99.911,
+    "response_ms": {
+      "min": 5.934,
+      "median": 62.436,
+      "p95": 79.656,
+      "max": 85.271
+    },
+    "settled_total_ms": 675.838,
+    "database": {
+      "logs": 10,
+      "orders": 10,
+      "initial": 10,
+      "available": 0,
+      "allocations": 10,
+      "active_orders": 10,
+      "invalid_seats": 0,
+      "distinct_seats": 10,
+      "active_quantity": 10,
+      "logged_quantity": 10,
+      "cancelled_orders": 0,
+      "duplicate_seats": 0,
+      "consistent": true
+    }
+  },
+  "C-02": {
+    "train": "Q261129113527-BATCH",
+    "requests": 20,
+    "accepted": 20,
+    "success": 8,
+    "insufficient": 12,
+    "rejected": 0,
+    "timeout_or_network": 0,
+    "other": 0,
+    "unfinished": 0,
+    "tasks_completed": 0,
+    "tasks_failed": 0,
+    "total_ms": 46.545,
+    "response_ms": {
+      "min": 6.251,
+      "median": 35.283,
+      "p95": 38.584,
+      "max": 43.549
+    },
+    "settled_total_ms": 46.573,
+    "database": {
+      "logs": 8,
+      "orders": 8,
+      "initial": 30,
+      "available": 0,
+      "allocations": 30,
+      "active_orders": 8,
+      "invalid_seats": 0,
+      "distinct_seats": 30,
+      "active_quantity": 30,
+      "logged_quantity": 30,
+      "cancelled_orders": 0,
+      "duplicate_seats": 0,
+      "consistent": true
+    }
+  },
+  "C-03": {
+    "train": "Q261129113527-REFUND",
+    "requests": 20,
+    "http200": 20,
+    "database": {
+      "logs": 1,
+      "orders": 1,
+      "initial": 10,
+      "available": 10,
+      "allocations": 0,
+      "active_orders": 0,
+      "invalid_seats": 0,
+      "distinct_seats": 0,
+      "active_quantity": 0,
+      "logged_quantity": 3,
+      "cancelled_orders": 1,
+      "duplicate_seats": 0,
+      "consistent": true
+    }
+  },
+  "C-04": {
+    "train": "Q261129113527-REFUND",
+    "seats": [
+      1,
+      2,
+      3
+    ],
+    "database": {
+      "logs": 2,
+      "orders": 2,
+      "initial": 10,
+      "available": 7,
+      "allocations": 3,
+      "active_orders": 1,
+      "invalid_seats": 0,
+      "distinct_seats": 3,
+      "active_quantity": 3,
+      "logged_quantity": 6,
+      "cancelled_orders": 1,
+      "duplicate_seats": 0,
+      "consistent": true
+    }
+  }
+}
